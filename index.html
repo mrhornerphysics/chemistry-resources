@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemistry Resources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121019);--ink:light-dark(#1b1530,#eeeaf7);--mute:light-dark(#5d5872,#aaa4bf);
+--line:light-dark(#dcd7e8,#3a3450);--band:light-dark(#22123f,#0b0814);--card:light-dark(#faf9fc,#1b1824);--pos:#e8771a;--neg:#9b5cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
+header{background:var(--band);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+header div,main{max-width:960px;margin:auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;color:#cfc6e6;max-width:60ch}
+main{padding:28px max(5vw,16px) 56px}
+h2{font-size:20px;margin:28px 0 12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+a.card{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;min-height:44px;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--pos)}a.card:focus-visible{outline:3px solid #f5b300;outline-offset:2px}
+.mark{flex:none;width:44px;height:44px;display:flex}
+.mark span{width:24px;background:var(--pos);clip-path:polygon(0 0,100% 0,65% 50%,100% 100%,0 100%)}
+.mark i{width:28px;margin-left:-8px;background:var(--neg);clip-path:polygon(30% 0,100% 0,100% 100%,30% 100%,0 50%)}
+.card b{display:block;font-size:17px;line-height:1.25}
+.card small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.empty{color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){a.card:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Chemistry Resources</h1>
+  <p>Interactive practice and study tools. Pick a resource below to get started.</p>
+</div></header>
+<main id="main"></main>
+<script>
+{
+// To add a resource: add a line to the matching unit (or add a new unit).
+const UNITS=[
+ {unit:'Ionic Bonding',items:[
+  {title:'Ionic Bonding Puzzle',href:'ionic-bonding-puzzle.html',desc:'Snap ion puzzle pieces together to build neutral compounds, then write formulas and names.'}
+ ]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+document.getElementById('main').innerHTML=UNITS.map(u=>`<h2>${esc(u.unit)}</h2><div class="list">${
+ u.items.length?u.items.map(r=>`<a class="card" href="${esc(r.href)}"><span class="mark" aria-hidden="true"><span></span><i></i></span><span><b>${esc(r.title)}</b><small>${esc(r.desc)}</small></span></a>`).join(''):'<p class="empty">Coming soon.</p>'
+}</div>`).join('');
+}
+</script>
+</body>
+</html>
