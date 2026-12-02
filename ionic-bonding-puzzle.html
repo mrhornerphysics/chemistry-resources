@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ionic Bonding Puzzle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE: friendly, clear lab workbook for high schoolers
+   IDEA: the paper puzzle pieces from the packet, laid on a cutting mat
+   PICTURE: the live puzzle mat where orange + violet pieces lock into a rectangle
+   COLOUR and TYPE: packet orange #e8771a + violet #6b1fd6 on white, deep ink header; Lexend throughout
+   LAYOUT: header band with parts, problem chips, then mat beside the worksheet table; stacks under 820px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121019);--ink:light-dark(#1b1530,#eeeaf7);--mute:light-dark(#5d5872,#aaa4bf);
+--line:light-dark(#dcd7e8,#3a3450);--band:light-dark(#22123f,#0b0814);--mat:light-dark(#f4f6f1,#1c1a24);
+--grid:light-dark(#e2e7dc,#2a2733);--pos:#e8771a;--posT:light-dark(#fde5d0,#3d2615);--neg:#6b1fd6;--negT:light-dark(#e6dafa,#2c1d47);
+--ok:light-dark(#137a3c,#5fd38a);--bad:light-dark(#b3261e,#ff8a80);--okT:light-dark(#e3f5e9,#16301f);--badT:light-dark(#fdecea,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h1 span{display:inline-block;width:.8em;height:.8em;background:var(--pos);clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%);margin-right:.08em}
+h1 i{display:inline-block;width:.8em;height:.8em;background:#9b5cff;clip-path:polygon(30% 0,100% 0,100% 100%,30% 100%,0 50%);margin-right:.3em;margin-left:-.28em}
+.prog{font-size:14px;color:#cfc6e6}
+nav.parts{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:18px auto 0}
+nav.parts button{flex:none;border:0;background:transparent;color:#cfc6e6;padding:12px 16px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
+nav.parts button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:700}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 56px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.chips button{min-width:44px;min-height:40px;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:14px}
+.chips button[aria-current=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chips button.done{border-color:var(--ok)}.chips button.done::after{content:" ✓";color:var(--ok)}
+.chips button[aria-current=true].done::after{color:inherit}
+.grp{font-size:13px;color:var(--mute);align-self:center;margin:0 2px 0 10px}.grp:first-child{margin-left:0}
+details.key{border:1.5px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:18px}
+details.key summary{cursor:pointer;font-weight:700;min-height:28px}
+.key p{margin:.5em 0;max-width:70ch}
+.work{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}}
+.mat{background:var(--mat);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border-radius:18px;padding:16px;border:1.5px solid var(--line)}
+.mathead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.board{display:flex;justify-content:center;padding:10px 0;min-height:200px;border-radius:12px;transition:background .2s}
+.board.hot{background:light-dark(#e9f4e2,#24301f)}
+.board svg{width:100%;max-width:330px;height:auto;overflow:visible}
+.board g.pc{cursor:pointer}.board g.pc:hover path{filter:brightness(1.12)}
+.eq{text-align:center;font-size:20px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.eq .p{color:var(--pos)}.eq .n{color:light-dark(var(--neg),#a877ff)}
+.status{text-align:center;font-size:15px;min-height:24px;color:var(--mute)}
+.status.ok{color:var(--ok);font-weight:700}
+.tray{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.slot{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.slot .lbl{font-size:13px;color:var(--mute);text-align:center}
+.pick{border:0;background:none;padding:4px;cursor:grab;touch-action:none;border-radius:10px;min-height:44px}
+.pick:disabled{cursor:not-allowed;opacity:.45}
+.pick svg{display:block;width:118px;height:auto}
+.pick:focus-visible,.chips button:focus-visible,.btn:focus-visible,nav.parts button:focus-visible{outline:3px solid #f5b300;outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;justify-content:center}
+.mini{width:44px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.cnt{font-weight:700;min-width:2.5em;text-align:center;font-variant-numeric:tabular-nums}
+.ghost{position:fixed;pointer-events:none;z-index:10;opacity:.85;transform:translate(-50%,-50%) rotate(-3deg)}
+.ghost svg{width:118px;display:block}
+table.ws{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+.ws th,.ws td{border:1.5px solid var(--line);padding:8px 10px;vertical-align:middle}
+.ws th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;width:7.2em}
+.ws td.c{background:var(--posT)}.ws td.a{background:var(--negT)}
+.ws td.wide{background:var(--bg)}
+.ws .hd td{font-weight:700;text-align:center}
+.ws input{width:100%;font-size:16px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);min-height:40px}
+.ws input:focus{outline:3px solid #f5b300;outline-offset:1px}
+.ws input.ok{border-color:var(--ok);background:var(--okT)}.ws input.bad{border-color:var(--bad);background:var(--badT)}
+.given{font-weight:700}.hid{color:var(--mute)}
+.prev{font-size:14px;color:var(--mute);margin-top:4px;min-height:1.4em}
+.prompt{font-size:17px;margin:0 0 12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.fb{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.fb li{padding:8px 12px;border-radius:10px;background:var(--badT);font-size:15px}
+.fb li.good{background:var(--okT);color:var(--ok);font-weight:700}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:24px;line-height:1.15;margin:0 0 8px}
+.intro p,.intro li{max-width:62ch}
+table.poly{border-collapse:collapse;font-size:15px;margin:8px 0}
+.poly td,.poly th{border:1px solid var(--line);padding:6px 12px;text-align:left}
+.poly td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+sub{font-size:.72em}
+@media(prefers-reduced-motion:no-preference){.snap{animation:snap .5s ease}@keyframes snap{40%{transform:scale(1.04)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1><span></span><i></i>Ionic Bonding Puzzle</h1>
+    <div class="prog" id="prog"></div>
+  </div>
+  <nav class="parts" id="parts" aria-label="Parts"></nav>
+</header>
+<main id="main"></main>
+<div class="ghost" id="ghost" hidden></div>
+<script>
+{
+const U=44,WP=120,WN=130,D=22,PAD=10;
+const C={Be:{n:'Beryllium',s:'Be',q:2},Na:{n:'Sodium',s:'Na',q:1},Al:{n:'Aluminum',s:'Al',q:3},Li:{n:'Lithium',s:'Li',q:1},Ca:{n:'Calcium',s:'Ca',q:2},K:{n:'Potassium',s:'K',q:1},Mg:{n:'Magnesium',s:'Mg',q:2},
+Fe2:{n:'Iron(II)',s:'Fe',q:2,mv:1},Fe3:{n:'Iron(III)',s:'Fe',q:3,mv:1},Ni2:{n:'Nickel(II)',s:'Ni',q:2,mv:1},Au3:{n:'Gold(III)',s:'Au',q:3,mv:1},Cu1:{n:'Copper(I)',s:'Cu',q:1,mv:1},Cu2:{n:'Copper(II)',s:'Cu',q:2,mv:1},Pb2:{n:'Lead(II)',s:'Pb',q:2,mv:1}};
+const A={S:{n:'Sulfur',s:'S',q:-2,ide:'Sulfide'},O:{n:'Oxygen',s:'O',q:-2,ide:'Oxide'},F:{n:'Fluorine',s:'F',q:-1,ide:'Fluoride'},Cl:{n:'Chlorine',s:'Cl',q:-1,ide:'Chloride'},P:{n:'Phosphorus',s:'P',q:-3,ide:'Phosphide'},N:{n:'Nitrogen',s:'N',q:-3,ide:'Nitride'},Br:{n:'Bromine',s:'Br',q:-1,ide:'Bromide'},
+OH:{n:'Hydroxide',s:'OH',q:-1,ide:'Hydroxide',poly:1},PO4:{n:'Phosphate',s:'PO4',q:-3,ide:'Phosphate',poly:1},SO4:{n:'Sulfate',s:'SO4',q:-2,ide:'Sulfate',poly:1},CO3:{n:'Carbonate',s:'CO3',q:-2,ide:'Carbonate',poly:1}};
+const PARTS=[
+ {t:'Start here'},
+ {t:'Part 1 · Binary',key:'<p>Find each ion\'s charge on the periodic table. Metals lose electrons and become <b>positive</b>; nonmetals gain electrons and become <b>negative</b>.</p><p>Build a rectangle: the total positive charge must cancel the total negative charge. Count the pieces you used: those become the subscripts. Name the positive ion first, then the negative ion with an <b>-ide</b> ending.</p>'},
+ {t:'Part 2 · Multivalent',key:'<p>Some metals can form more than one ion. Iron can be +2, +3 or +6, written Iron(II), Iron(III) and Iron(VI). The Roman numeral goes in the <b>name only</b>, and it tells the <b>charge</b> of one metal ion, not how many there are.</p><p><b>Working backward:</b> for Ni<sub>2</sub>O<sub>3</sub>, start with the negative ion. Three O at −2 is −6 in total, shared by two Ni ions, so each Ni must be +3: Nickel(III) Oxide.</p>'},
+ {t:'Part 3 · Polyatomic',key:'<p>A polyatomic ion is a group of atoms that acts as one ion, so it is one puzzle piece.</p><table class="poly"><tr><th>Name</th><th>Formula</th><th>Charge</th></tr><tr><td>Chlorate</td><td>ClO<sub>3</sub></td><td>−1</td></tr><tr><td>Hydroxide</td><td>OH</td><td>−1</td></tr><tr><td>Nitrate</td><td>NO<sub>3</sub></td><td>−1</td></tr><tr><td>Carbonate</td><td>CO<sub>3</sub></td><td>−2</td></tr><tr><td>Sulfate</td><td>SO<sub>4</sub></td><td>−2</td></tr><tr><td>Phosphate</td><td>PO<sub>4</sub></td><td>−3</td></tr><tr><td>Ammonium</td><td>NH<sub>4</sub></td><td>+1</td></tr></table><p>More than one polyatomic ion? Use parentheses: Ca(ClO<sub>3</sub>)<sub>2</sub>. Only one? No parentheses: LiClO<sub>3</sub>. Keep the polyatomic name as is; don\'t change its ending.</p>'},
+ {t:'Part 4 · Mixed'}];
+// [part, group, cation, anion, ask, hide, prompt]
+const RAW=[
+[1,'Build the compound','Be','S','cs as cn an f'],[1,'Build the compound','Na','O','cs as cn an'],[1,'Build the compound','Al','F','cs as cq aq cn an f nm'],[1,'Build the compound','Li','Cl','cs as cq aq cn an f nm'],
+[1,'More charge balancing','Al','S','cs as cn an f nm'],[1,'More charge balancing','Ca','P','cs as cn an f nm'],
+[1,'Formulas and names','K','O','cq aq f','cs as'],[1,'Formulas and names','Li','F','cq aq f','cs as'],[1,'Formulas and names','Ca','Cl','cq aq f','cs as'],[1,'Formulas and names','Mg','N','cq aq f','cs as'],
+[1,'Formulas and names','Al','Cl','cq aq nm','cn2 an2'],[1,'Formulas and names','Na','Br','cq aq nm','cn2 an2'],[1,'Formulas and names','Be','F','cq aq nm','cn2 an2'],[1,'Formulas and names','Ca','N','cq aq nm','cn2 an2'],
+[2,'Iron and oxygen','Fe2','O','f'],[2,'Iron and oxygen','Fe3','O','cn an'],[2,'Build the compound','Ni2','Cl','cn an f'],[2,'Build the compound','Au3','Cl','cn an nm'],[2,'Build the compound','Cu1','S','cs as cq aq cn an f nm'],[2,'Build the compound','Pb2','O','cs as cq aq cn an f nm'],
+[2,'Work backward','Fe2','Cl','cq nm','cn2 an2'],[2,'Work backward','Cu1','N','cq nm','cn2 an2'],[2,'Work backward','Cu1','F','cq aq cn an nm','cn2 an2'],[2,'Work backward','Au3','O','cq aq cn an nm','cn2 an2'],
+[3,'Polyatomic ions','Na','OH','cn an'],[3,'Polyatomic ions','Au3','PO4','cn an f'],[3,'Polyatomic ions','Cu1','SO4','cn an f nm'],[3,'Polyatomic ions','Al','CO3','cq aq cn an f nm'],
+[4,'Name the compound','Al','F','cq aq nm','cn2 an2'],[4,'Name the compound','Pb2','O','cq aq nm','cn2 an2'],[4,'Name the compound','Be','S','cq aq nm','cn2 an2'],[4,'Name the compound','Al','CO3','cq aq nm','cn2 an2'],[4,'Name the compound','Cu2','SO4','cq aq nm','cn2 an2'],[4,'Name the compound','Ca','P','cq aq nm','cn2 an2'],[4,'Name the compound','Ni2','Cl','cq aq nm','cn2 an2'],
+[4,'Write the formula','Na','O','cq aq f','cs as'],[4,'Write the formula','Au3','Cl','cq aq f','cs as'],[4,'Write the formula','Al','S','cq aq f','cs as'],[4,'Write the formula','Na','OH','cq aq f','cs as'],[4,'Write the formula','Fe3','O','cq aq f','cs as'],[4,'Write the formula','Mg','Cl','cq aq f','cs as'],[4,'Write the formula','Cu1','N','cq aq f','cs as']];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fs=(s,n,poly)=>n>1?(poly?`(${s})${n}`:s+n):s;
+const P=RAW.map((r,i)=>{const c=C[r[2]],a=A[r[3]],g=gcd(c.q,-a.q),nc=-a.q/g,na=c.q/g;
+ const ask=new Set(r[4].split(' ')),hide=new Set((r[5]||'').split(' ').filter(Boolean));
+ return{id:i,part:r[0],grp:r[1],c,a,ask,hide,nc,na,f:fs(c.s,nc)+fs(a.s,na,a.poly),nm:c.n+' '+a.ide}});
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const sub=s=>esc(s).replace(/(\d+)/g,'<sub>$1</sub>');
+const qs=q=>(q>0?'+':'−')+Math.abs(q);
+let S={};try{S=JSON.parse(localStorage.getItem('ionic-puzzle-v1'))||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem('ionic-puzzle-v1',JSON.stringify(S))}catch(e){}};
+const st=id=>S[id]||(S[id]={v:{},bc:0,ba:0,done:0});
+let part=0,cur=null;
+
+function posPath(x,y,n){let d=`M${x},${y}H${x+WP}`;for(let k=0;k<n;k++)d+=`L${x+WP-D},${y+(k+.5)*U}L${x+WP},${y+(k+1)*U}`;return d+`H${x}Z`}
+function negPath(x,y,n){let d=`M${x+D},${y}H${x+WN}V${y+n*U}H${x+D}`;for(let k=n-1;k>=0;k--)d+=`L${x},${y+(k+.5)*U}L${x+D},${y+k*U}`;return d+'Z'}
+function piece(side,x,y,q,sym,attr=''){const n=Math.max(1,Math.abs(q)),h=n*U,pos=side==='c';
+ const cx=pos?x+(WP-D)/2:x+D+(WN-D)/2,lab=q?qs(q):'?';
+ return`<g ${attr}><path d="${pos?posPath(x,y,n):negPath(x,y,n)}" fill="${pos?'#e8771a':'#6b1fd6'}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`+
+ `<text x="${cx}" y="${y+h/2+9}" text-anchor="middle" font-family="Lexend,sans-serif" font-weight="800" font-size="26" fill="${pos?'#2b1606':'#fff'}">${lab}</text>`+
+ (sym?`<text x="${pos?x+8:x+WN-8}" y="${y+15}" text-anchor="${pos?'start':'end'}" font-family="Lexend,sans-serif" font-weight="500" font-size="12" fill="${pos?'#2b1606':'#efe6ff'}">${esc(sym)}</text>`:'')+'</g>'}
+function boardSVG(qc,nc,sc,qa,na,sa,live){const uc=Math.abs(qc)||1,ua=Math.abs(qa)||1,hc=nc*uc,ha=na*ua,H=Math.max(hc,ha,3)*U+PAD*2,W=PAD*2+WP-D+WN,ax=PAD+WP-D;
+ let g='';
+ if(!nc)g+=`<rect x="${PAD}" y="${PAD}" width="${WP-D}" height="${3*U}" rx="8" fill="none" stroke="#e8771a" stroke-dasharray="6 6" stroke-width="2"/><text x="${PAD+(WP-D)/2}" y="${PAD+1.5*U+5}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="13" fill="#c25f10">+ ions</text>`;
+ if(!na)g+=`<rect x="${ax+D}" y="${PAD}" width="${WN-D}" height="${3*U}" rx="8" fill="none" stroke="#8a4ef0" stroke-dasharray="6 6" stroke-width="2"/><text x="${ax+D+(WN-D)/2}" y="${PAD+1.5*U+5}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="13" fill="#8a4ef0">− ions</text>`;
+ for(let i=0;i<nc;i++)g+=piece('c',PAD,PAD+i*uc*U,qc,sc,live?`class="pc" data-s="c" role="button" aria-label="Remove one positive ion"`:'');
+ for(let j=0;j<na;j++)g+=piece('a',ax,PAD+j*ua*U,qa,sa,live?`class="pc" data-s="a" role="button" aria-label="Remove one negative ion"`:'');
+ const neutral=nc&&na&&nc*qc+na*qa===0&&hc===ha;
+ if(neutral)g+=`<rect x="${PAD-5}" y="${PAD-5}" width="${WP-D+WN+10}" height="${hc*U+10}" rx="10" fill="none" stroke="#1f9d55" stroke-width="3"/>`;
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Puzzle mat">${g}</svg>`}
+function single(side,q,sym){const n=Math.max(1,Math.abs(q));return`<svg viewBox="-2 -2 ${(side==='c'?WP:WN)+4} ${n*U+4}">${piece(side,0,0,q,sym)}</svg>`}
+
+function parseQ(s){s=(s||'').replace(/[−–]/g,'-').replace(/\s/g,'');const m=s.match(/^([+-]?)(\d)([+-]?)$/);if(!m||!+m[2])return null;return(m[1]||m[3])==='-'?-m[2]:+m[2]}
+const effQ=(p,side)=>{const k=side+'q';return p.ask.has(k)?parseQ(st(p.id).v[k]):p[side].q};
+const symShown=(p,side)=>p.hide.has(side+'s')?'':p[side].s;
+const nf=s=>s.toLowerCase().replace(/\s+/g,' ').replace(/\s*\(\s*/g,'(').replace(/\s*\)\s*/g,') ').trim();
+const ff=s=>(s||'').replace(/\s/g,'').replace(/[₀-₉]/g,d=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(d));
+
+function renderTop(){
+ document.getElementById('parts').innerHTML=PARTS.map((x,i)=>`<button data-p="${i}" aria-current="${i===part}">${x.t}</button>`).join('');
+ const d=P.filter(p=>st(p.id).done).length;document.getElementById('prog').textContent=`${d} of ${P.length} puzzles solved`}
+
+function renderIntro(){
+ document.getElementById('main').innerHTML=`<div class="intro"><div>
+ <h2>Ions are puzzle pieces</h2>
+ <p>When atoms transfer electrons they become charged <b>ions</b>. Magnesium starts with 12 electrons and loses 2, so it becomes Mg<sup>2+</sup>. Chlorine starts with 17 and gains 1, so it becomes Cl<sup>−</sup>.</p>
+ <p>Each puzzle piece is one ion. Every chevron on a piece is one unit of charge, so a +2 piece has two notches and each −1 piece fills one of them. The ions only make a <b>neutral compound</b> when the pieces close into a rectangle: the charges add up to zero.</p>
+ <h2 style="margin-top:22px">How to play</h2>
+ <ul><li>Tap a piece, or drag it onto the mat, to add it. Tap a piece on the mat (or use −) to take it off.</li>
+ <li>Keep adding pieces until they lock into a rectangle that outlines in green.</li>
+ <li>Fill in the blanks in the worksheet table and press <b>Check</b>. Feedback tells you which parts to fix.</li>
+ <li>The number of each piece becomes the subscript. No subscript for 1. Positive ion first!</li></ul>
+ <p><button class="btn" data-go="1">Start Part 1 →</button></p></div>
+ <div class="mat"><div class="mathead"><span>Example: magnesium chloride</span><span>Your work saves in this browser</span></div>
+ <div class="board">${boardSVG(2,1,'Mg',-1,2,'Cl')}</div><div class="eq"><span class="p">+2</span> <span class="n">−1 −1</span> = 0</div>
+ <table class="ws" style="margin-top:12px"><tr><th>Ion</th><td class="c">Magnesium, Mg, +2</td><td class="a">Chlorine, Cl, −1</td></tr><tr><th>Number needed</th><td class="c">1</td><td class="a">2</td></tr>
+ <tr><th>Formula</th><td class="wide" colspan="2"><b>MgCl<sub>2</sub></b></td></tr><tr><th>Name</th><td class="wide" colspan="2"><b>Magnesium Chloride</b></td></tr></table></div></div>`}
+
+function renderPart(){
+ const list=P.filter(p=>p.part===part);if(!cur||cur.part!==part)cur=list.find(p=>!st(p.id).done)||list[0];
+ let chips='',lg='';list.forEach((p,i)=>{if(p.grp!==lg){chips+=`<div class="grp">${p.grp}</div>`;lg=p.grp}chips+=`<button data-q="${p.id}" class="${st(p.id).done?'done':''}" aria-current="${p===cur}" aria-label="Puzzle ${i+1}">${i+1}</button>`});
+ const k=PARTS[part].key;
+ document.getElementById('main').innerHTML=(k?`<details class="key" ${part===4?'':'open'}><summary>Key idea</summary>${k}</details>`:'<p class="prompt">Use everything from Parts 1–3. Build each puzzle, then name the compound or write its formula.</p>')+
+ `<div class="chips">${chips}</div><div class="work"><div class="mat"><div class="mathead"><span>Puzzle mat</span><button class="btn alt" id="clr" style="min-height:36px;padding:4px 12px">Clear mat</button></div><div class="board" id="board"></div><div class="eq" id="eq"></div><div class="status" id="stat"></div><div class="tray" id="tray"></div></div><div id="ws"></div></div>`;
+ renderWS();renderMat()}
+
+function cell(p,side,key,val){const s=st(p.id);
+ if(p.ask.has(key))return`<input id="f-${key}" data-k="${key}" value="${esc(s.v[key]||'')}" autocomplete="off" spellcheck="false" aria-label="${side==='c'?'Positive':'Negative'} ion ${{s:'symbol',q:'charge',n:'number needed'}[key[1]]}" ${key[1]==='n'?'inputmode="numeric"':''} placeholder="${key[1]==='q'?(side==='c'?'e.g. +2':'e.g. −1'):''}">`;
+ if(p.hide.has(key)||p.hide.has(side+'n2')&&key===side+'nm')return'<span class="hid">?</span>';
+ return`<span class="given">${esc(val)}</span>`}
+function renderWS(){const p=cur,s=st(p.id),c=p.c,a=p.a;
+ const nameCell=side=>p.hide.has(side+'n2')?'<span class="hid">?</span>':`<span class="given">${esc(p[side].n)}</span>`;
+ const big=(k,v,html)=>p.ask.has(k)?`<input id="f-${k}" data-k="${k}" value="${esc(s.v[k]||'')}" autocomplete="off" spellcheck="false" aria-label="${k==='f'?'Compound formula':'Compound name'}">${k==='f'?'<div class="prev" id="pv"></div>':''}`:`<span class="given">${html}</span>`;
+ const intro=p.ask.has('f')&&!p.ask.has('nm')&&p.hide.has('cs')?`Write the formula for <b>${esc(p.nm)}</b>.`:p.ask.has('nm')&&p.hide.has('cn2')?`Name the compound <b>${sub(p.f)}</b>.`:'Build the puzzle, then complete the missing cells.';
+ document.getElementById('ws').innerHTML=`<p class="prompt">${intro}</p><table class="ws">
+ <tr class="hd"><th></th><td class="c">Positive ion</td><td class="a">Negative ion</td></tr>
+ <tr><th>Name</th><td class="c">${nameCell('c')}</td><td class="a">${nameCell('a')}</td></tr>
+ <tr><th>Symbol</th><td class="c">${cell(p,'c','cs',c.s)}</td><td class="a">${cell(p,'a','as',a.s)}</td></tr>
+ <tr><th>Charge</th><td class="c">${cell(p,'c','cq',qs(c.q))}</td><td class="a">${cell(p,'a','aq',qs(a.q))}</td></tr>
+ <tr><th>Number needed</th><td class="c">${cell(p,'c','cn',p.nc)}</td><td class="a">${cell(p,'a','an',p.na)}</td></tr>
+ <tr><th>Compound formula</th><td class="wide" colspan="2">${big('f',p.f,sub(p.f))}</td></tr>
+ <tr><th>Compound name</th><td class="wide" colspan="2">${big('nm',p.nm,esc(p.nm))}</td></tr></table>
+ <div class="btns"><button class="btn" id="chk">Check</button><button class="btn alt" id="rst">Reset puzzle</button><button class="btn alt" id="nxt" ${s.done?'':'hidden'}>Next puzzle →</button></div><ul class="fb" id="fb" aria-live="polite"></ul>`;
+ preview();if(s.done)document.getElementById('fb').innerHTML='<li class="good">Solved! Nice work.</li>'}
+function preview(){const pv=document.getElementById('pv');if(pv){const v=ff(st(cur.id).v.f);pv.innerHTML=v?'Looks like: <b style="color:var(--ink)">'+sub(v)+'</b>':''}}
+
+function renderMat(){const p=cur,s=st(p.id),qc=effQ(p,'c'),qa=effQ(p,'a'),sc=symShown(p,'c'),sa=symShown(p,'a');
+ const b=document.getElementById('board');b.innerHTML=boardSVG(qc||1,s.bc,sc,qa||-1,s.ba,sa,true);
+ const terms=[...Array(s.bc)].map(()=>`<span class="p">${qs(qc||0)}</span>`).concat([...Array(s.ba)].map(()=>`<span class="n">${qs(qa||0)}</span>`));
+ const net=s.bc*(qc||0)+s.ba*(qa||0),neutral=s.bc&&s.ba&&qc&&qa&&net===0;
+ document.getElementById('eq').innerHTML=terms.length?terms.join(' ')+' = '+(net?qs(net):'0'):'&nbsp;';
+ const stt=document.getElementById('stat');stt.className='status'+(neutral?' ok':'');
+ stt.textContent=!qc||!qa?'Enter both charges in the table to get your pieces.':!terms.length?'Add pieces to the mat.':neutral?'Neutral! The pieces form a rectangle.':!s.bc||!s.ba?'You need both positive and negative ions.':`Net charge ${qs(net)}: not neutral yet.`;
+ if(neutral&&!renderMat.was){b.classList.remove('snap');void b.offsetWidth;b.classList.add('snap')}renderMat.was=neutral;
+ const slot=(side,q,sym,n)=>`<div class="slot"><div class="lbl">${side==='c'?'Positive':'Negative'} ion${sym?' · '+esc(sym):''}</div><button class="pick" data-add="${side}" ${q?'':'disabled'} aria-label="Add a ${side==='c'?'positive':'negative'} ion">${single(side,q||0,sym)}</button><div class="row"><button class="mini" data-rm="${side}" aria-label="Remove one">−</button><span class="cnt">× ${n}</span><button class="mini" data-plus="${side}" ${q?'':'disabled'} aria-label="Add one">+</button></div></div>`;
+ document.getElementById('tray').innerHTML=slot('c',qc,sc,s.bc)+slot('a',qa,sa,s.ba)}
+
+function add(side,d){const s=st(cur.id),k=side==='c'?'bc':'ba';s[k]=Math.max(0,Math.min(8,s[k]+d));save();renderMat()}
+
+function check(){const p=cur,s=st(p.id),v=s.v,fb=[],mark=(k,ok)=>{const el=document.getElementById('f-'+k);if(el)el.className=ok?'ok':'bad'};
+ for(const side of['c','a']){const ion=p[side],lab=side==='c'?'positive':'negative';
+  if(p.ask.has(side+'s')){const ok=(v[side+'s']||'').trim()===ion.s;mark(side+'s',ok);if(!ok)fb.push(`Check the ${lab} ion's symbol. Look it up on the periodic table: capital first letter, lowercase second.`)}
+  if(p.ask.has(side+'q')){const q=parseQ(v[side+'q']),ok=q===ion.q;mark(side+'q',ok);
+   if(!ok)fb.push(q===null?`Enter the ${lab} charge as a signed number, like ${side==='c'?'+2':'−1'}.`:Math.sign(q)!==Math.sign(ion.q)?`Check the sign: metals lose electrons (positive), nonmetals and these polyatomics are negative.`:ion.mv?`Work backward from the formula: total negative charge ÷ number of ${ion.s} ions gives each ${ion.s} ion's charge.`:`Check the ${lab} ion's charge on the periodic table${ion.poly?' or the polyatomic table':''}.`)}
+  if(p.ask.has(side+'n')){const ok=+(v[side+'n']||0)===p[side==='c'?'nc':'na'];mark(side+'n',ok);if(!ok)fb.push(`Number needed (${lab}): count those pieces in your finished puzzle.`)}}
+ const pc=effQ(p,'c'),pa=effQ(p,'a');
+ if(!s.bc||!s.ba)fb.push('Build the puzzle: add both kinds of pieces to the mat.');
+ else if(pc&&pa){const net=s.bc*pc+s.ba*pa;if(net)fb.push(`Your puzzle isn't a rectangle yet: the net charge is ${qs(net)}.`);
+  else if(s.bc!==p.nc||s.ba!==p.na)fb.push(gcd(s.bc,s.ba)>1&&s.bc/gcd(s.bc,s.ba)===p.nc?'Neutral, but use the fewest pieces possible: divide both counts down.':'Your puzzle is neutral with the charges you entered, but those charges need fixing.')}
+ if(p.ask.has('f')){const t=ff(v.f),ok=t===p.f;mark('f',ok);
+  if(!ok)fb.push(!t?'Write the compound formula.':t.toLowerCase()===p.f.toLowerCase()?'Check capitals: every element symbol starts with a capital letter.':t.replace(/[()]/g,'')===p.f.replace(/[()]/g,'')?(p.f.includes('(')?'Put parentheses around the polyatomic ion when you need more than one.':'Only use parentheses when there is more than one polyatomic ion.'):/[A-Za-z)]1(?!\d)/.test(t)?'Leave out a subscript of 1.':t.startsWith(p.a.s)?'The positive ion is always written first.':'Use the counts from your puzzle as subscripts: symbol, then how many.')}
+ if(p.ask.has('nm')){const t=nf(v.nm||''),ans=nf(p.nm),ok=t===ans,ion=p.c;mark('nm',ok);
+  if(!ok){const rn=t.match(/\(([ivx0-9]+)\)/);let h;
+   if(!t)h='Write the compound name.';
+   else if(ion.mv&&!rn)h=`${ion.n.replace(/\(.*/,'')} is multivalent: add a Roman numeral in parentheses for its charge.`;
+   else if(ion.mv&&/\d/.test(rn[1]))h='Use a Roman numeral (I, II, III), not a digit.';
+   else if(ion.mv&&nf(ion.n)!==t.slice(0,nf(ion.n).length))h='The Roman numeral is the charge of one metal ion, not how many there are.';
+   else if(!ion.mv&&rn)h='Only multivalent metals get a Roman numeral.';
+   else if(t.startsWith(p.a.ide.toLowerCase().slice(0,3)))h='Name the positive ion first.';
+   else if(!p.a.poly&&t.includes(p.a.n.toLowerCase()))h=`Change the negative ion's ending to -ide (${p.a.n} → ${p.a.ide}).`;
+   else if(p.a.poly&&!t.includes(p.a.ide.toLowerCase()))h='Keep the polyatomic ion\'s name as is, with no -ide ending.';
+   else h='Check the spelling: positive ion name, then negative ion name.';fb.push(h)}}
+ const done=!fb.length;s.done=done?1:s.done;save();
+ document.getElementById('fb').innerHTML=done?'<li class="good">Solved! Nice work.</li>':fb.map(x=>`<li>${x}</li>`).join('');
+ document.getElementById('nxt').hidden=!done;if(done){renderTop();const ch=document.querySelector(`.chips [data-q="${p.id}"]`);if(ch)ch.classList.add('done')}}
+
+function go(i){part=i;cur=null;renderTop();i?renderPart():renderIntro();window.scrollTo({top:0})}
+document.addEventListener('click',e=>{const t=e.target.closest('button,g.pc');if(!t)return;
+ if(t.dataset.p!==undefined)return go(+t.dataset.p);
+ if(t.dataset.go)return go(+t.dataset.go);
+ if(t.dataset.q!==undefined){cur=P[+t.dataset.q];return renderPart()}
+ if(t.matches('g.pc'))return add(t.dataset.s,-1);
+ if(t.dataset.rm)return add(t.dataset.rm,-1);
+ if(t.dataset.plus)return add(t.dataset.plus,1);
+ if(t.dataset.add&&e.detail===0)return add(t.dataset.add,1);
+ if(t.id==='clr'){const s=st(cur.id);s.bc=s.ba=0;save();return renderMat()}
+ if(t.id==='chk')return check();
+ if(t.id==='rst'){S[cur.id]={v:{},bc:0,ba:0,done:0};save();renderTop();return renderPart()}
+ if(t.id==='nxt'){const list=P.filter(p=>p.part===part),i=list.indexOf(cur);if(i<list.length-1){cur=list[i+1];renderPart()}else if(part<4)go(part+1)}});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||!cur)return;st(cur.id).v[k]=e.target.value;e.target.className='';save();if(k==='f')preview();if(k[1]==='q')renderMat()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k)check()});
+// drag or tap from tray
+const ghost=document.getElementById('ghost');let drag=null;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.pick');if(!t||t.disabled)return;e.preventDefault();drag={side:t.dataset.add,x:e.clientX,y:e.clientY,moved:false,html:t.innerHTML}});
+document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.moved=true;ghost.innerHTML=drag.html;ghost.hidden=false}
+ if(drag.moved){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';const b=document.getElementById('board');if(b){const r=b.getBoundingClientRect();b.classList.toggle('hot',e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)}}});
+const end=e=>{if(!drag)return;const d=drag;drag=null;ghost.hidden=true;const b=document.getElementById('board');if(!b)return;b.classList.remove('hot');
+ if(!d.moved)return add(d.side,1);const r=b.getBoundingClientRect();if(e.type==='pointerup'&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)add(d.side,1)};
+document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+go(0);
+}
+</script>
+</body>
+</html>
